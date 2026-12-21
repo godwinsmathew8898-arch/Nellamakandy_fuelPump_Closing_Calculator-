@@ -137,10 +137,7 @@
       border-radius: 6px;
       cursor: pointer;
     }
-    .btn-add:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn-add:disabled { opacity: 0.45; cursor: not-allowed; }
     .subtotal-line {
       display: flex;
       justify-content: space-between;
@@ -200,12 +197,12 @@
     .note { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 10px; }
     .status-msg { font-size: 0.78rem; color: var(--green); text-align: center; margin-top: 6px; min-height: 18px; }
 
-    /* Print Sheet (hidden on screen, shown on Print / PDF) */
+    /* Print Sheet */
     #printSheet { display: none; }
 
     @page {
       size: A4 portrait;
-      margin: 10mm;
+      margin: 8mm;
     }
 
     @media print {
@@ -225,7 +222,7 @@
       }
       .ps-title {
         text-align: center;
-        font-size: 16pt;
+        font-size: 15pt;
         font-weight: 700;
         letter-spacing: 0.04em;
         margin-bottom: 6px;
@@ -234,93 +231,130 @@
         width: 100%;
         border-collapse: collapse;
         table-layout: fixed;
-        font-size: 10pt;
+        border: 2px solid #000000;
       }
       .ps-table th, .ps-table td {
         border: 1.5px solid #000000;
         padding: 5px 6px;
         vertical-align: top;
+        overflow-wrap: anywhere;
       }
       .ps-table th {
+        font-size: 8.5pt;
         font-weight: 700;
         text-align: center;
-        font-size: 9pt;
+        vertical-align: middle;
       }
       .ps-meta td {
-        font-size: 9.5pt;
-        padding: 6px;
+        font-size: 9pt;
+        padding: 6px 8px;
+        vertical-align: middle;
       }
-      .ps-meta strong { margin-right: 4px; }
-      .ps-reading-cell {
-        font-family: 'Courier New', monospace;
-        font-size: 10pt;
-        line-height: 1.55;
+      .ps-pay-cell {
+        padding: 0 !important;
+        height: 100%;
       }
-      .ps-num {
+      .ps-pay-stack {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 460px;
+      }
+      .ps-pay-box {
+        flex: 1;
+        padding: 6px 8px;
+        border-bottom: 1.5px solid #000000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .ps-pay-box:last-child { border-bottom: none; }
+      .ps-pay-lbl { font-size: 8.5pt; font-weight: 700; }
+      .ps-pay-val {
+        font-size: 12.5pt;
+        font-weight: 700;
         text-align: right;
         font-variant-numeric: tabular-nums;
       }
-      .ps-center { text-align: center; }
-      .ps-pay-label {
-        font-size: 8.5pt;
-        font-weight: 700;
-        margin-bottom: 6px;
+      .ps-reading {
+        font-family: 'Courier New', monospace;
+        font-size: 9.5pt;
+        line-height: 1.5;
+        white-space: nowrap;
       }
-      .ps-pay-val {
-        font-size: 12pt;
-        font-weight: 600;
+      .ps-num {
         text-align: right;
-        margin-top: 12px;
+        font-size: 9.5pt;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .ps-center {
+        text-align: center;
+        font-size: 9.5pt;
+        white-space: nowrap;
       }
       .ps-list-item {
         display: flex;
         justify-content: space-between;
-        font-size: 9.5pt;
-        margin-bottom: 4px;
         gap: 6px;
+        font-size: 9pt;
+        margin-bottom: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .ps-denom-wrap {
+        padding: 0 !important;
       }
       .ps-denom-table {
         width: 100%;
+        height: 100%;
         border-collapse: collapse;
-        font-size: 9.5pt;
+        table-layout: fixed;
+        font-size: 9pt;
       }
       .ps-denom-table td {
         border: 1px solid #000000;
         padding: 4px 6px;
+        vertical-align: middle;
+        font-variant-numeric: tabular-nums;
       }
-      .ps-big-box {
-        font-size: 15pt;
-        font-weight: 700;
-        text-align: center;
-        padding: 20px 6px !important;
+      .ps-denom-table tr:first-child td { border-top: none; }
+      .ps-denom-table tr:last-child td { border-bottom: none; }
+      .ps-denom-table td:first-child { border-left: none; font-weight: 700; width: 32%; }
+      .ps-denom-table td:last-child { border-right: none; text-align: right; width: 42%; }
+      .ps-denom-table td:nth-child(2) { text-align: center; width: 26%; }
+      .ps-expected-cell {
+        text-align: right !important;
+        font-size: 9.5pt !important;
+        font-weight: 700 !important;
+        white-space: nowrap;
       }
-      .ps-small-total {
-        font-size: 11pt;
-        font-weight: 700;
-        text-align: right;
+      .ps-big-val {
+        text-align: center !important;
+        vertical-align: middle !important;
+        font-size: 14pt !important;
+        font-weight: 700 !important;
+        padding: 18px 6px !important;
+        font-variant-numeric: tabular-nums;
       }
     }
   </style>
 </head>
 <body>
-  <!-- INTERACTIVE SCREEN APP -->
   <div id="screenApp">
     <header>
       <h1>NELLAMKANDY PETROLEUM</h1>
       <p>Daily &amp; Night Shift Reconciliation Calculator</p>
     </header>
 
-    <!-- Shift Info -->
     <div class="card">
       <div class="grid-4">
         <div><label>Date</label><input id="date" type="text" placeholder="DD/MM/YY" /></div>
-        <div><label>Time / Shift</label><input id="time" type="text" placeholder="e.g. 6 - 6" /></div>
+        <div><label>Time / Shift</label><input id="time" type="text" placeholder="e.g. 5 - 12" /></div>
         <div><label>Employee Name</label><input id="name" type="text" placeholder="Name" /></div>
-        <div><label>DU / Section</label><input id="du" type="text" placeholder="e.g. LEFT" /></div>
+        <div><label>DU / Section</label><input id="du" type="text" placeholder="e.g. Right B1" /></div>
       </div>
     </div>
 
-    <!-- Nozzle Readings (2 default, up to 4) -->
     <div class="card">
       <div class="card-title">
         <span>Nozzle Readings (<span id="nozzleCountLbl">2</span>/4)</span>
@@ -330,7 +364,6 @@
       <button type="button" id="addNozzleBtn" class="btn-add" onclick="addNozzle()">+ Add Nozzle (2/4)</button>
     </div>
 
-    <!-- Digital Payments -->
     <div class="card">
       <div class="card-title"><span>Digital Payments</span></div>
       <div class="grid-3">
@@ -340,7 +373,6 @@
       </div>
     </div>
 
-    <!-- Credit & Others -->
     <div class="card">
       <div class="grid-2 grid-2-stack">
         <div>
@@ -364,7 +396,6 @@
       </div>
     </div>
 
-    <!-- Cash Denomination -->
     <div class="card">
       <div class="card-title">
         <span>Cash Denomination</span>
@@ -381,7 +412,6 @@
       <div class="denom-row"><span class="denom-label">Coins ₹</span><input type="number" min="0" step="0.01" id="dcoin" placeholder="0" /><span class="denom-amt" id="acoin">₹0.00</span></div>
     </div>
 
-    <!-- Summary -->
     <div class="card">
       <div class="summary-grid">
         <div class="summary-box">
@@ -407,22 +437,22 @@
     </div>
   </div>
 
-  <!-- EXACT PAPER CLOSING SHEET (PRINT / PDF ONLY) -->
+  <!-- A4 PRINT SHEET -->
   <div id="printSheet">
     <div class="ps-title">NELLAMKANDY PETROLEUM</div>
     <table class="ps-table">
       <colgroup>
-        <col style="width: 24%;" />
+        <col style="width: 22%;" />
         <col style="width: 11%;" />
-        <col style="width: 7%;" />
-        <col style="width: 10%;" />
-        <col style="width: 14%;" />
-        <col style="width: 34%;" />
+        <col style="width: 7.5%;" />
+        <col style="width: 9.5%;" />
+        <col style="width: 13%;" />
+        <col style="width: 37%;" />
       </colgroup>
       <tr class="ps-meta">
-        <td colspan="2"><strong>Date:</strong><span id="ps_date"></span> &nbsp;&nbsp;<strong>Time:</strong><span id="ps_time"></span></td>
-        <td colspan="3"><strong>Name:</strong><span id="ps_name"></span></td>
-        <td><strong>DU:</strong><span id="ps_du"></span></td>
+        <td colspan="2"><strong>Date:</strong> <span id="ps_date"></span> &nbsp;<strong>Time:</strong> <span id="ps_time"></span></td>
+        <td colspan="3"><strong>Name:</strong> <span id="ps_name"></span></td>
+        <td><strong>DU:</strong> <span id="ps_du"></span></td>
       </tr>
       <tr>
         <th>OPENING / CLOSING</th>
@@ -430,41 +460,35 @@
         <th>TEST</th>
         <th>RATE</th>
         <th>TOTAL</th>
-        <th rowspan="5" style="text-align:left; font-weight:400; padding:0;">
-          <table style="width:100%; height:100%; border-collapse:collapse;">
-            <tr>
-              <td style="border:none; border-bottom:1.5px solid #000; height:105px;">
-                <div class="ps-pay-label">CCMS</div>
-                <div class="ps-pay-val" id="ps_ccms"></div>
-              </td>
-            </tr>
-            <tr>
-              <td style="border:none; border-bottom:1.5px solid #000; height:105px;">
-                <div class="ps-pay-label">PAY TM</div>
-                <div class="ps-pay-val" id="ps_paytm"></div>
-              </td>
-            </tr>
-            <tr>
-              <td style="border:none; height:105px;">
-                <div class="ps-pay-label">HP PAY</div>
-                <div class="ps-pay-val" id="ps_hppay"></div>
-              </td>
-            </tr>
-          </table>
-        </th>
+        <td rowspan="5" class="ps-pay-cell">
+          <div class="ps-pay-stack">
+            <div class="ps-pay-box">
+              <div class="ps-pay-lbl">CCMS</div>
+              <div class="ps-pay-val" id="ps_ccms"></div>
+            </div>
+            <div class="ps-pay-box">
+              <div class="ps-pay-lbl">PAY TM</div>
+              <div class="ps-pay-val" id="ps_paytm"></div>
+            </div>
+            <div class="ps-pay-box">
+              <div class="ps-pay-lbl">HP PAY</div>
+              <div class="ps-pay-val" id="ps_hppay"></div>
+            </div>
+          </div>
+        </td>
       </tr>
       <tbody id="ps_nozzles"></tbody>
       <tr>
         <th colspan="2">CREDIT</th>
         <th colspan="2">OTHERS</th>
-        <th class="ps-small-total" id="ps_expected"></th>
-        <th style="text-align:center;">CASH DENOMINATION</th>
+        <th class="ps-expected-cell" id="ps_expected"></th>
+        <th>CASH DENOMINATION</th>
       </tr>
       <tr>
-        <td colspan="2" id="ps_credit_cell" style="height:220px;"></td>
-        <td colspan="2" id="ps_others_cell" style="height:220px;"></td>
-        <td style="height:220px;"></td>
-        <td rowspan="3" style="padding:0; border:1.5px solid #000;">
+        <td colspan="2" id="ps_credit_cell" style="height: 220px;"></td>
+        <td colspan="2" id="ps_others_cell" style="height: 220px;"></td>
+        <td style="height: 220px;"></td>
+        <td rowspan="3" class="ps-denom-wrap">
           <table class="ps-denom-table" id="ps_denom_body"></table>
         </td>
       </tr>
@@ -473,8 +497,8 @@
         <th colspan="3">DIFFERENCE</th>
       </tr>
       <tr>
-        <td colspan="2" class="ps-big-box" id="ps_total"></td>
-        <td colspan="3" class="ps-big-box" id="ps_diff"></td>
+        <td colspan="2" class="ps-big-val" id="ps_total"></td>
+        <td colspan="3" class="ps-big-val" id="ps_diff"></td>
       </tr>
     </table>
   </div>
@@ -690,10 +714,10 @@
       for (let i = 0; i < 4; i++) {
         const d = s.nozzleDetails[i];
         const tr = document.createElement('tr');
-        tr.style.height = '76px';
+        tr.style.height = '112px';
         if (d) {
           tr.innerHTML = `
-            <td class="ps-reading-cell">${d.openRaw || ''}<br/>${d.closeRaw || ''}</td>
+            <td class="ps-reading">${d.openRaw || ''}<br/>${d.closeRaw || ''}</td>
             <td class="ps-num">${d.ltr ? d.ltr.toFixed(2) : ''}</td>
             <td class="ps-center">${d.test ? d.test : ''}</td>
             <td class="ps-num">${d.rate ? d.rate.toFixed(2) : ''}</td>
@@ -705,35 +729,33 @@
         nzBody.appendChild(tr);
       }
 
-      document.getElementById('ps_expected').textContent = fmtPlain(s.expected);
+      document.getElementById('ps_expected').textContent = s.expected ? fmtPlain(s.expected) : '';
 
-      const credCell = document.getElementById('ps_credit_cell');
-      credCell.innerHTML = s.creditData.rawItems.map(
+      document.getElementById('ps_credit_cell').innerHTML = s.creditData.rawItems.map(
         it => `<div class="ps-list-item"><span>${it.label}</span><span>${fmtPlain(it.val)}</span></div>`
       ).join('');
 
-      const othCell = document.getElementById('ps_others_cell');
-      othCell.innerHTML = s.othersData.rawItems.map(
+      document.getElementById('ps_others_cell').innerHTML = s.othersData.rawItems.map(
         it => `<div class="ps-list-item"><span>${it.label}</span><span>${fmtPlain(it.val)}</span></div>`
       ).join('');
 
       const denomBody = document.getElementById('ps_denom_body');
       let denomHtml = s.denomRows.map(r => `
         <tr>
-          <td style="width:32%; font-weight:700;">${r.label}</td>
-          <td style="width:26%; text-align:center;">${r.count}</td>
-          <td style="width:42%; text-align:right;">${r.amt ? r.amt.toLocaleString('en-IN') : ''}</td>
+          <td>${r.label}</td>
+          <td>${r.count}</td>
+          <td>${r.amt ? r.amt.toLocaleString('en-IN') : ''}</td>
         </tr>
       `).join('');
       denomHtml += `
         <tr>
-          <td style="font-weight:700;">COIN</td>
+          <td>COIN</td>
           <td></td>
-          <td style="text-align:right;">${s.coinAmt ? fmtPlain(s.coinAmt) : ''}</td>
+          <td>${s.coinAmt ? fmtPlain(s.coinAmt) : ''}</td>
         </tr>
         <tr>
-          <td colspan="2" style="font-weight:700;">Total</td>
-          <td style="text-align:right; font-weight:700;">${fmtPlain(s.cashTotal)}</td>
+          <td colspan="2">Total</td>
+          <td>${s.cashTotal ? fmtPlain(s.cashTotal) : ''}</td>
         </tr>
       `;
       denomBody.innerHTML = denomHtml;
@@ -748,9 +770,7 @@
     }
 
     function clearShift() {
-      document.querySelectorAll('input').forEach(el => {
-        el.value = '';
-      });
+      document.querySelectorAll('input').forEach(el => { el.value = ''; });
       document.getElementById('nozzleList').innerHTML = '';
       nozzleCount = 0;
       addNozzle();
