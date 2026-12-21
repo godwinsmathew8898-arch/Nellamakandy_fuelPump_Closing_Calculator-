@@ -1,570 +1,359 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nellamkandy Petroleum - Shift Calculator</title>
-    <style>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nellamkandy Petroleum - Shift Calculator</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #111111;
+      --border: #262626;
+      --text: #f5f5f5;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --red: #f87171;
+      --warn: #fbbf24;
+      --input-bg: #181818;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      padding: 10px 0 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    header h1 { font-size: 1.15rem; letter-spacing: 0.08em; }
+    header p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 560px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .grid-2-stack { grid-template-columns: 1fr; gap: 14px; }
+    }
+    label { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 9px;
+      font-size: 0.92rem;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+
+    .nozzle-card {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .nozzle-card:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .nozzle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .btn-mini {
+      background: #1f1f1f;
+      border: 1px solid var(--border);
+      color: var(--red);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .metric-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      padding: 6px 8px;
+      background: #0a0a0a;
+      border-radius: 6px;
+    }
+    .warn-text { color: var(--warn); font-size: 0.76rem; margin-top: 4px; min-height: 16px; }
+
+    .dyn-list { display: flex; flex-direction: column; gap: 6px; }
+    .dyn-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 32px;
+      gap: 6px;
+      align-items: center;
+    }
+    .dyn-remove {
+      background: #1f1f1f;
+      border: 1px solid var(--border);
+      color: var(--red);
+      border-radius: 6px;
+      height: 36px;
+      padding: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add {
+      margin-top: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #0f172a;
+      color: var(--accent);
+      border: 1px dashed var(--accent);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-add:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .subtotal-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .subtotal-line strong { color: var(--text); }
+
+    .denom-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 110px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .denom-label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .denom-amt { text-align: right; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      text-align: center;
+    }
+    .summary-box {
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 6px;
+    }
+    .summary-box .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .summary-box .val { font-size: 1.05rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .actions button {
+      flex: 1 1 120px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1a1a1a;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .actions button.primary { background: var(--accent); color: #000; border: none; }
+    .note { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 10px; }
+    .status-msg { font-size: 0.78rem; color: var(--green); text-align: center; margin-top: 6px; min-height: 18px; }
+
+    @media print {
       :root {
-        --bg: #000000;
-        --card: #111111;
-        --border: #262626;
-        --text: #f5f5f5;
-        --muted: #9ca3af;
-        --accent: #38bdf8;
-        --green: #4ade80;
-        --red: #f87171;
-        --warn: #fbbf24;
-        --input-bg: #181818;
+        --bg: #ffffff;
+        --card: #ffffff;
+        --border: #000000;
+        --text: #000000;
+        --muted: #333333;
+        --input-bg: #ffffff;
       }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        font-family:
-          system-ui,
-          -apple-system,
-          sans-serif;
-      }
-      body {
-        background: var(--bg);
-        color: var(--text);
-        padding: 12px;
-        max-width: 720px;
-        margin: 0 auto;
-      }
-      header {
-        text-align: center;
-        padding: 10px 0 14px;
-        border-bottom: 1px solid var(--border);
-        margin-bottom: 12px;
-      }
-      header h1 {
-        font-size: 1.15rem;
-        letter-spacing: 0.08em;
-      }
-      header p {
-        font-size: 0.78rem;
-        color: var(--muted);
-        margin-top: 2px;
-      }
+      body { max-width: 100%; padding: 0; color: #000; background: #fff; }
+      header { border-bottom: 1.5px solid #000; }
+      .actions, .btn-add, .btn-mini, .dyn-remove, .note, #statusMsg { display: none !important; }
+      .card { break-inside: avoid; border: 1px solid #000; background: #fff; }
+      .metric-line, .summary-box { background: #fff; border: 1px solid #444; }
+      input { border: none; border-bottom: 1px solid #666; border-radius: 0; padding: 2px 4px; color: #000; background: #fff; }
+      .pos, .neg { color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>NELLAMKANDY PETROLEUM</h1>
+    <p>Daily &amp; Night Shift Reconciliation Calculator</p>
+  </header>
 
-      .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 12px;
-        margin-bottom: 12px;
-      }
-      .card-title {
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--accent);
-        margin-bottom: 10px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-      }
-      .grid-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .grid-3 {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 8px;
-      }
-      .grid-4 {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr 1fr;
-        gap: 8px;
-      }
-      @media (max-width: 560px) {
-        .grid-4 {
-          grid-template-columns: 1fr 1fr;
-        }
-        .grid-2-stack {
-          grid-template-columns: 1fr;
-          gap: 14px;
-        }
-      }
-      label {
-        font-size: 0.72rem;
-        color: var(--muted);
-        display: block;
-        margin-bottom: 4px;
-      }
-      input {
-        width: 100%;
-        background: var(--input-bg);
-        border: 1px solid var(--border);
-        color: var(--text);
-        border-radius: 6px;
-        padding: 8px 9px;
-        font-size: 0.92rem;
-      }
-      input:focus {
-        outline: none;
-        border-color: var(--accent);
-      }
+  <!-- Shift Info -->
+  <div class="card">
+    <div class="grid-4">
+      <div><label>Date</label><input id="date" type="text" placeholder="DD/MM/YY" /></div>
+      <div><label>Time / Shift</label><input id="time" type="text" placeholder="e.g. 5 PM - 12 AM" /></div>
+      <div><label>Employee Name</label><input id="name" type="text" placeholder="Name" /></div>
+      <div><label>DU / Section</label><input id="du" type="text" placeholder="e.g. Petrol / Night" /></div>
+    </div>
+  </div>
 
-      .nozzle-card {
-        border-top: 1px solid var(--border);
-        padding-top: 10px;
-        margin-top: 10px;
-      }
-      .nozzle-card:first-of-type {
-        border-top: none;
-        padding-top: 0;
-        margin-top: 0;
-      }
-      .nozzle-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 8px;
-        font-size: 0.82rem;
-        font-weight: 600;
-      }
-      .btn-mini {
-        background: #1f1f1f;
-        border: 1px solid var(--border);
-        color: var(--red);
-        border-radius: 6px;
-        padding: 4px 8px;
-        font-size: 0.75rem;
-        cursor: pointer;
-      }
-      .metric-line {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.85rem;
-        margin-top: 8px;
-        padding: 6px 8px;
-        background: #0a0a0a;
-        border-radius: 6px;
-      }
-      .warn-text {
-        color: var(--warn);
-        font-size: 0.76rem;
-        margin-top: 4px;
-        min-height: 16px;
-      }
+  <!-- Nozzle Readings (2 default, up to 4) -->
+  <div class="card">
+    <div class="card-title">
+      <span>Nozzle Readings (<span id="nozzleCountLbl">2</span>/4)</span>
+      <span id="fuelExpectedTop">Fuel Total: ₹0.00</span>
+    </div>
+    <div id="nozzleList"></div>
+    <button type="button" id="addNozzleBtn" class="btn-add" onclick="addNozzle()">+ Add Nozzle (2/4)</button>
+  </div>
 
-      .dyn-list {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .dyn-row {
-        display: grid;
-        grid-template-columns: 1.2fr 1fr 32px;
-        gap: 6px;
-        align-items: center;
-      }
-      .dyn-remove {
-        background: #1f1f1f;
-        border: 1px solid var(--border);
-        color: var(--red);
-        border-radius: 6px;
-        height: 36px;
-        padding: 0;
-        font-size: 1rem;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .btn-add {
-        margin-top: 8px;
-        width: 100%;
-        padding: 8px 10px;
-        font-size: 0.82rem;
-        font-weight: 600;
-        background: #0f172a;
-        color: var(--accent);
-        border: 1px dashed var(--accent);
-        border-radius: 6px;
-        cursor: pointer;
-      }
-      .btn-add:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-      .subtotal-line {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.78rem;
-        color: var(--muted);
-        margin-top: 8px;
-        padding-top: 6px;
-        border-top: 1px solid var(--border);
-      }
-      .subtotal-line strong {
-        color: var(--text);
-      }
+  <!-- Digital Payments -->
+  <div class="card">
+    <div class="card-title"><span>Digital Payments</span></div>
+    <div class="grid-3">
+      <div><label>CCMS (₹)</label><input id="ccms" type="number" step="0.01" min="0" placeholder="0" /></div>
+      <div><label>PayTM / UPI (₹)</label><input id="paytm" type="number" step="0.01" min="0" placeholder="0" /></div>
+      <div><label>HP Pay (₹)</label><input id="hppay" type="number" step="0.01" min="0" placeholder="0" /></div>
+    </div>
+  </div>
 
-      .denom-row {
-        display: grid;
-        grid-template-columns: 74px 1fr 110px;
-        gap: 8px;
-        align-items: center;
-        margin-bottom: 6px;
-      }
-      .denom-label {
-        font-size: 0.85rem;
-        color: var(--muted);
-        font-weight: 600;
-      }
-      .denom-amt {
-        text-align: right;
-        font-size: 0.9rem;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .summary-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 8px;
-        text-align: center;
-      }
-      .summary-box {
-        background: #0a0a0a;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 10px 6px;
-      }
-      .summary-box .lbl {
-        font-size: 0.7rem;
-        color: var(--muted);
-        text-transform: uppercase;
-      }
-      .summary-box .val {
-        font-size: 1.05rem;
-        font-weight: 700;
-        margin-top: 4px;
-        font-variant-numeric: tabular-nums;
-      }
-      .pos {
-        color: var(--green);
-      }
-      .neg {
-        color: var(--red);
-      }
-
-      .actions {
-        display: flex;
-        gap: 8px;
-        margin-top: 12px;
-      }
-      .actions button {
-        flex: 1;
-        padding: 10px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: #1a1a1a;
-        color: var(--text);
-        font-size: 0.9rem;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      .actions button.primary {
-        background: var(--accent);
-        color: #000;
-        border: none;
-      }
-      .note {
-        font-size: 0.72rem;
-        color: var(--muted);
-        text-align: center;
-        margin-top: 10px;
-      }
-      .status-msg {
-        font-size: 0.78rem;
-        color: var(--green);
-        text-align: center;
-        margin-top: 6px;
-        min-height: 18px;
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>NELLAMKANDY PETROLEUM</h1>
-      <p>Daily &amp; Night Shift Reconciliation Calculator</p>
-    </header>
-
-    <!-- Shift Info -->
-    <div class="card">
-      <div class="grid-4">
-        <div>
-          <label>Date</label
-          ><input id="date" type="text" placeholder="DD/MM/YY" />
+  <!-- Credit & Others -->
+  <div class="card">
+    <div class="grid-2 grid-2-stack">
+      <div>
+        <div class="card-title"><span>Credit (Deducted)</span></div>
+        <div id="creditList" class="dyn-list"></div>
+        <button type="button" class="btn-add" onclick="addDynRow('creditList', 'Credit label')">+ Add Credit Item</button>
+        <div class="subtotal-line">
+          <span>Credit Total</span>
+          <strong id="creditSubtotal">₹0.00</strong>
         </div>
-        <div>
-          <label>Time / Shift</label
-          ><input id="time" type="text" placeholder="e.g. 5 PM - 12 AM" />
-        </div>
-        <div>
-          <label>Employee Name</label
-          ><input id="name" type="text" placeholder="Name" />
-        </div>
-        <div>
-          <label>DU / Section</label
-          ><input id="du" type="text" placeholder="e.g. Petrol / Night" />
+      </div>
+      <div>
+        <div class="card-title"><span>Others (Added)</span></div>
+        <div id="othersList" class="dyn-list"></div>
+        <button type="button" class="btn-add" onclick="addDynRow('othersList', 'Other label')">+ Add Other Item</button>
+        <div class="subtotal-line">
+          <span>Others Total</span>
+          <strong id="othersSubtotal">₹0.00</strong>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- Nozzle Readings (2 default, up to 4) -->
-    <div class="card">
-      <div class="card-title">
-        <span>Nozzle Readings (<span id="nozzleCountLbl">2</span>/4)</span>
-        <span id="fuelExpectedTop">Fuel Total: ₹0.00</span>
-      </div>
-      <div id="nozzleList"></div>
-      <button
-        type="button"
-        id="addNozzleBtn"
-        class="btn-add"
-        onclick="addNozzle()"
-      >
-        + Add Nozzle (2/4)
-      </button>
+  <!-- Cash Denomination -->
+  <div class="card">
+    <div class="card-title">
+      <span>Cash Denomination</span>
+      <span id="cashTotalTop">Total: ₹0.00</span>
     </div>
+    <div class="denom-row"><span class="denom-label">2000 ×</span><input type="number" min="0" step="1" data-denom="2000" placeholder="0" /><span class="denom-amt" id="a2000">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">500 ×</span><input type="number" min="0" step="1" data-denom="500" placeholder="0" /><span class="denom-amt" id="a500">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">200 ×</span><input type="number" min="0" step="1" data-denom="200" placeholder="0" /><span class="denom-amt" id="a200">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">100 ×</span><input type="number" min="0" step="1" data-denom="100" placeholder="0" /><span class="denom-amt" id="a100">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">50 ×</span><input type="number" min="0" step="1" data-denom="50" placeholder="0" /><span class="denom-amt" id="a50">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">20 ×</span><input type="number" min="0" step="1" data-denom="20" placeholder="0" /><span class="denom-amt" id="a20">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">10 ×</span><input type="number" min="0" step="1" data-denom="10" placeholder="0" /><span class="denom-amt" id="a10">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">5 ×</span><input type="number" min="0" step="1" data-denom="5" placeholder="0" /><span class="denom-amt" id="a5">₹0</span></div>
+    <div class="denom-row"><span class="denom-label">Coins ₹</span><input type="number" min="0" step="0.01" id="dcoin" placeholder="0" /><span class="denom-amt" id="acoin">₹0.00</span></div>
+  </div>
 
-    <!-- Digital Payments -->
-    <div class="card">
-      <div class="card-title"><span>Digital Payments</span></div>
-      <div class="grid-3">
-        <div>
-          <label>CCMS (₹)</label
-          ><input id="ccms" type="number" step="0.01" min="0" placeholder="0" />
-        </div>
-        <div>
-          <label>PayTM / UPI (₹)</label
-          ><input
-            id="paytm"
-            type="number"
-            step="0.01"
-            min="0"
-            placeholder="0"
-          />
-        </div>
-        <div>
-          <label>HP Pay (₹)</label
-          ><input
-            id="hppay"
-            type="number"
-            step="0.01"
-            min="0"
-            placeholder="0"
-          />
-        </div>
+  <!-- Summary -->
+  <div class="card">
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="lbl">Fuel Expected</div>
+        <div class="val" id="sumExpected">₹0.00</div>
+      </div>
+      <div class="summary-box">
+        <div class="lbl">Total</div>
+        <div class="val" id="sumTotal">₹0.00</div>
+      </div>
+      <div class="summary-box">
+        <div class="lbl">Difference</div>
+        <div class="val" id="sumDiff">₹0.00</div>
       </div>
     </div>
-
-    <!-- Credit & Others -->
-    <div class="card">
-      <div class="grid-2 grid-2-stack">
-        <div>
-          <div class="card-title"><span>Credit (Deducted)</span></div>
-          <div id="creditList" class="dyn-list"></div>
-          <button
-            type="button"
-            class="btn-add"
-            onclick="addDynRow('creditList', 'Credit label')"
-          >
-            + Add Credit Item
-          </button>
-          <div class="subtotal-line">
-            <span>Credit Total</span>
-            <strong id="creditSubtotal">₹0.00</strong>
-          </div>
-        </div>
-        <div>
-          <div class="card-title"><span>Others (Added)</span></div>
-          <div id="othersList" class="dyn-list"></div>
-          <button
-            type="button"
-            class="btn-add"
-            onclick="addDynRow('othersList', 'Other label')"
-          >
-            + Add Other Item
-          </button>
-          <div class="subtotal-line">
-            <span>Others Total</span>
-            <strong id="othersSubtotal">₹0.00</strong>
-          </div>
-        </div>
-      </div>
+    <div class="actions">
+      <button type="button" onclick="clearShift()">Clear Shift</button>
+      <button type="button" onclick="window.print()">Print / PDF</button>
+      <button type="button" class="primary" onclick="copySummary()">Copy WhatsApp Slip</button>
     </div>
+    <div id="statusMsg" class="status-msg"></div>
+    <p class="note">Formula: Total = (Cash + Digital + Others) − Credit</p>
+  </div>
 
-    <!-- Cash Denomination -->
-    <div class="card">
-      <div class="card-title">
-        <span>Cash Denomination</span>
-        <span id="cashTotalTop">Total: ₹0.00</span>
-      </div>
-      <div class="denom-row">
-        <span class="denom-label">2000 ×</span
-        ><input
-          type="number"
-          min="0"
-          step="1"
-          data-denom="2000"
-          placeholder="0"
-        /><span class="denom-amt" id="a2000">₹0</span>
-      </div>
-      <div class="denom-row">
-        <span class="denom-label">500 ×</span
-        ><input
-          type="number"
-          min="0"
-          step="1"
-          data-denom="500"
-          placeholder="0"
-        /><span class="denom-amt" id="a500">₹0</span>
-      </div>
-      <div class="denom-row">
-        <span class="denom-label">200 ×</span
-        ><input
-          type="number"
-          min="0"
-          step="1"
-          data-denom="200"
-          placeholder="0"
-        /><span class="denom-amt" id="a200">₹0</span>
-      </div>
-      <div class="denom-row">
-        <span class="denom-label">100 ×</span
-        ><input
-          type="number"
-          min="0"
-          step="1"
-          data-denom="100"
-          placeholder="0"
-        /><span class="denom-amt" id="a100">₹0</span>
-      </div>
-      <div class="denom-row">
-        <span class="denom-label">50 ×</span
-        ><input
-          type="number"
-          min="0"
-          step="1"
-          data-denom="50"
-          placeholder="0"
-        /><span class="denom-amt" id="a50">₹0</span>
-      </div>
-      <div class="denom-row">
-        <span class="denom-label">20 ×</span
-        ><input
-          type="number"
-          min="0"
-          step="1"
-          data-denom="20"
-          placeholder="0"
-        /><span class="denom-amt" id="a20">₹0</span>
-      </div>
-      <div class="denom-row">
-        <span class="denom-label">10 ×</span
-        ><input
-          type="number"
-          min="0"
-          step="1"
-          data-denom="10"
-          placeholder="0"
-        /><span class="denom-amt" id="a10">₹0</span>
-      </div>
-      <div class="denom-row">
-        <span class="denom-label">5 ×</span
-        ><input
-          type="number"
-          min="0"
-          step="1"
-          data-denom="5"
-          placeholder="0"
-        /><span class="denom-amt" id="a5">₹0</span>
-      </div>
-      <div class="denom-row">
-        <span class="denom-label">Coins ₹</span
-        ><input
-          type="number"
-          min="0"
-          step="0.01"
-          id="dcoin"
-          placeholder="0"
-        /><span class="denom-amt" id="acoin">₹0.00</span>
-      </div>
-    </div>
+  <script>
+    const MAX_NOZZLES = 4;
+    const DENOMS = [2000, 500, 200, 100, 50, 20, 10, 5];
+    let nozzleCount = 0;
 
-    <!-- Summary -->
-    <div class="card">
-      <div class="summary-grid">
-        <div class="summary-box">
-          <div class="lbl">Fuel Expected</div>
-          <div class="val" id="sumExpected">₹0.00</div>
-        </div>
-        <div class="summary-box">
-          <div class="lbl">Total</div>
-          <div class="val" id="sumTotal">₹0.00</div>
-        </div>
-        <div class="summary-box">
-          <div class="lbl">Difference</div>
-          <div class="val" id="sumDiff">₹0.00</div>
-        </div>
-      </div>
-      <div class="actions">
-        <button type="button" onclick="clearShift()">Clear Shift</button>
-        <button type="button" class="primary" onclick="copySummary()">
-          Copy Summary
-        </button>
-      </div>
-      <div id="statusMsg" class="status-msg"></div>
-      <p class="note">Formula: Total = (Cash + Digital + Others) − Credit</p>
-    </div>
+    const valNum = el => {
+      if (!el) return 0;
+      const v = parseFloat(el.value);
+      return Number.isFinite(v) ? v : 0;
+    };
+    const fmt = v => '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = v => '₹' + Math.round(v).toLocaleString('en-IN');
 
-    <script>
-      const MAX_NOZZLES = 4;
-      const DENOMS = [2000, 500, 200, 100, 50, 20, 10, 5];
-      let nozzleCount = 0;
+    function setStatus(msg, isErr = false) {
+      const el = document.getElementById('statusMsg');
+      el.style.color = isErr ? 'var(--red)' : 'var(--green)';
+      el.textContent = msg;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => { el.textContent = ''; }, 2500);
+    }
 
-      const valNum = (el) => {
-        if (!el) return 0;
-        const v = parseFloat(el.value);
-        return Number.isFinite(v) ? v : 0;
-      };
-      const fmt = (v) =>
-        "₹" +
-        v.toLocaleString("en-IN", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        });
-      const fmtInt = (v) => "₹" + Math.round(v).toLocaleString("en-IN");
+    function addNozzle() {
+      if (nozzleCount >= MAX_NOZZLES) return;
+      nozzleCount += 1;
+      const idx = nozzleCount;
 
-      function setStatus(msg, isErr = false) {
-        const el = document.getElementById("statusMsg");
-        el.style.color = isErr ? "var(--red)" : "var(--green)";
-        el.textContent = msg;
-        clearTimeout(setStatus._t);
-        setStatus._t = setTimeout(() => {
-          el.textContent = "";
-        }, 2500);
-      }
-
-      function addNozzle() {
-        if (nozzleCount >= MAX_NOZZLES) return;
-        nozzleCount += 1;
-        const idx = nozzleCount;
-
-        const wrap = document.createElement("div");
-        wrap.className = "nozzle-card";
-        wrap.dataset.nozzle = idx;
-        wrap.innerHTML = `
+      const wrap = document.createElement('div');
+      wrap.className = 'nozzle-card';
+      wrap.dataset.nozzle = idx;
+      wrap.innerHTML = `
         <div class="nozzle-header">
           <span>Nozzle ${idx}</span>
-          ${idx > 2 ? '<button type="button" class="btn-mini" onclick="removeLastNozzle()">Remove</button>' : ""}
+          ${idx > 2 ? '<button type="button" class="btn-mini" onclick="removeLastNozzle()">Remove</button>' : ''}
         </div>
         <div class="grid-2">
           <div><label>Opening Reading</label><input class="n-open" type="number" step="0.001" placeholder="0.000" /></div>
@@ -580,227 +369,212 @@
           <span>Amount: <strong class="n-amt">₹0.00</strong></span>
         </div>
       `;
-        document.getElementById("nozzleList").appendChild(wrap);
-        updateNozzleControls();
+      document.getElementById('nozzleList').appendChild(wrap);
+      updateNozzleControls();
+      calc();
+    }
+
+    function removeLastNozzle() {
+      if (nozzleCount <= 2) return;
+      const list = document.getElementById('nozzleList');
+      list.lastElementChild?.remove();
+      nozzleCount -= 1;
+      updateNozzleControls();
+      calc();
+    }
+
+    function updateNozzleControls() {
+      document.getElementById('nozzleCountLbl').textContent = nozzleCount;
+      const btn = document.getElementById('addNozzleBtn');
+      btn.disabled = nozzleCount >= MAX_NOZZLES;
+      btn.textContent = nozzleCount >= MAX_NOZZLES
+        ? 'Max 4 Nozzles Added'
+        : `+ Add Nozzle (${nozzleCount}/4)`;
+    }
+
+    function addDynRow(listId, placeholder = 'Label') {
+      const list = document.getElementById(listId);
+      const row = document.createElement('div');
+      row.className = 'dyn-row';
+
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.className = 'dyn-name';
+      nameInput.placeholder = placeholder;
+
+      const amtInput = document.createElement('input');
+      amtInput.type = 'number';
+      amtInput.step = '0.01';
+      amtInput.className = 'dyn-amt';
+      amtInput.placeholder = '₹';
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'dyn-remove';
+      rmBtn.title = 'Remove row';
+      rmBtn.textContent = '×';
+      rmBtn.addEventListener('click', () => {
+        row.remove();
         calc();
-      }
-
-      function removeLastNozzle() {
-        if (nozzleCount <= 2) return;
-        const list = document.getElementById("nozzleList");
-        list.lastElementChild?.remove();
-        nozzleCount -= 1;
-        updateNozzleControls();
-        calc();
-      }
-
-      function updateNozzleControls() {
-        document.getElementById("nozzleCountLbl").textContent = nozzleCount;
-        const btn = document.getElementById("addNozzleBtn");
-        btn.disabled = nozzleCount >= MAX_NOZZLES;
-        btn.textContent =
-          nozzleCount >= MAX_NOZZLES
-            ? "Max 4 Nozzles Added"
-            : `+ Add Nozzle (${nozzleCount}/4)`;
-      }
-
-      function addDynRow(listId, placeholder = "Label") {
-        const list = document.getElementById(listId);
-        const row = document.createElement("div");
-        row.className = "dyn-row";
-
-        const nameInput = document.createElement("input");
-        nameInput.type = "text";
-        nameInput.className = "dyn-name";
-        nameInput.placeholder = placeholder;
-
-        const amtInput = document.createElement("input");
-        amtInput.type = "number";
-        amtInput.step = "0.01";
-        amtInput.className = "dyn-amt";
-        amtInput.placeholder = "₹";
-
-        const rmBtn = document.createElement("button");
-        rmBtn.type = "button";
-        rmBtn.className = "dyn-remove";
-        rmBtn.title = "Remove row";
-        rmBtn.textContent = "×";
-        rmBtn.addEventListener("click", () => {
-          row.remove();
-          calc();
-        });
-
-        row.append(nameInput, amtInput, rmBtn);
-        list.appendChild(row);
-        calc();
-      }
-
-      function sumDynamicList(listId) {
-        let total = 0;
-        const items = [];
-        document.querySelectorAll(`#${listId} .dyn-row`).forEach((row) => {
-          const label = row.querySelector(".dyn-name").value.trim() || "Item";
-          const val = valNum(row.querySelector(".dyn-amt"));
-          total += val;
-          if (val !== 0) items.push(`${label}: ${fmt(val)}`);
-        });
-        return { total, items };
-      }
-
-      function calc() {
-        let expected = 0;
-        const nozzleSummaries = [];
-
-        document
-          .querySelectorAll("#nozzleList .nozzle-card")
-          .forEach((card, i) => {
-            const open = valNum(card.querySelector(".n-open"));
-            const close = valNum(card.querySelector(".n-close"));
-            const test = Math.max(0, valNum(card.querySelector(".n-test")));
-            const rate = Math.max(0, valNum(card.querySelector(".n-rate")));
-            const warnEl = card.querySelector(".n-warn");
-
-            let ltr = 0;
-            if (close < open) {
-              warnEl.textContent =
-                "Closing reading is less than opening reading.";
-            } else {
-              warnEl.textContent = "";
-              ltr = Math.max(0, close - open - test);
-            }
-
-            const amt = ltr * rate;
-            expected += amt;
-
-            card.querySelector(".n-ltr").textContent = ltr.toFixed(2);
-            card.querySelector(".n-amt").textContent = fmt(amt);
-            nozzleSummaries.push(`N${i + 1}: ${ltr.toFixed(2)}L = ${fmt(amt)}`);
-          });
-
-        document.getElementById("fuelExpectedTop").textContent =
-          "Fuel Total: " + fmt(expected);
-
-        // Cash denominations
-        let cashTotal = 0;
-        DENOMS.forEach((d) => {
-          const inp = document.querySelector(`input[data-denom="${d}"]`);
-          const count = Math.max(0, Math.floor(valNum(inp)));
-          const amt = count * d;
-          cashTotal += amt;
-          document.getElementById("a" + d).textContent = fmtInt(amt);
-        });
-        const coinAmt = Math.max(0, valNum(document.getElementById("dcoin")));
-        cashTotal += coinAmt;
-        document.getElementById("acoin").textContent = fmt(coinAmt);
-        document.getElementById("cashTotalTop").textContent =
-          "Total: " + fmt(cashTotal);
-
-        // Digital, Credit, Others
-        const digital =
-          Math.max(0, valNum(document.getElementById("ccms"))) +
-          Math.max(0, valNum(document.getElementById("paytm"))) +
-          Math.max(0, valNum(document.getElementById("hppay")));
-
-        const creditData = sumDynamicList("creditList");
-        const othersData = sumDynamicList("othersList");
-        document.getElementById("creditSubtotal").textContent = fmt(
-          creditData.total,
-        );
-        document.getElementById("othersSubtotal").textContent = fmt(
-          othersData.total,
-        );
-
-        const total = cashTotal + digital + othersData.total - creditData.total;
-        const diff = total - expected;
-
-        document.getElementById("sumExpected").textContent = fmt(expected);
-        document.getElementById("sumTotal").textContent = fmt(total);
-
-        const diffEl = document.getElementById("sumDiff");
-        diffEl.textContent = (diff > 0 ? "+" : "") + fmt(diff);
-        diffEl.className = "val " + (diff >= 0 ? "pos" : "neg");
-
-        return {
-          nozzleSummaries,
-          cashTotal,
-          digital,
-          creditData,
-          othersData,
-          expected,
-          total,
-          diff,
-        };
-      }
-
-      function clearShift() {
-        document.querySelectorAll("input").forEach((el) => {
-          el.value = "";
-        });
-        document.getElementById("nozzleList").innerHTML = "";
-        nozzleCount = 0;
-        addNozzle();
-        addNozzle();
-
-        document.getElementById("creditList").innerHTML = "";
-        document.getElementById("othersList").innerHTML = "";
-        addDynRow("creditList", "Credit label");
-        addDynRow("othersList", "Other label");
-        calc();
-        setStatus("Shift cleared.");
-      }
-
-      function copySummary() {
-        const s = calc();
-        const lines = [
-          `NELLAMKANDY PETROLEUM`,
-          `Date: ${document.getElementById("date").value || "-"} | Time: ${document.getElementById("time").value || "-"}`,
-          `Name: ${document.getElementById("name").value || "-"} | DU: ${document.getElementById("du").value || "-"}`,
-          ...s.nozzleSummaries,
-          `Fuel Expected: ${fmt(s.expected)}`,
-          `Digital (CCMS/PayTM/HP): ${fmt(s.digital)}`,
-          `Cash Total: ${fmt(s.cashTotal)}`,
-          `Credit: ${fmt(s.creditData.total)}${s.creditData.items.length ? " (" + s.creditData.items.join(", ") + ")" : ""}`,
-          `Others: ${fmt(s.othersData.total)}${s.othersData.items.length ? " (" + s.othersData.items.join(", ") + ")" : ""}`,
-          `Total: ${fmt(s.total)}`,
-          `Difference: ${(s.diff > 0 ? "+" : "") + fmt(s.diff)}`,
-        ];
-        const text = lines.join("\n");
-
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard
-            .writeText(text)
-            .then(() => setStatus("Summary copied to clipboard."))
-            .catch(() => fallbackCopy(text));
-        } else {
-          fallbackCopy(text);
-        }
-      }
-
-      function fallbackCopy(text) {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          setStatus("Summary copied.");
-        } catch {
-          setStatus("Copy failed — select manually.", true);
-        }
-        ta.remove();
-      }
-
-      document.body.addEventListener("input", (e) => {
-        if (e.target && e.target.tagName === "INPUT") calc();
       });
 
-      addNozzle();
-      addNozzle();
-      addDynRow("creditList", "Credit label");
-      addDynRow("othersList", "Other label");
+      row.append(nameInput, amtInput, rmBtn);
+      list.appendChild(row);
       calc();
-    </script>
-  </body>
+    }
+
+    function sumDynamicList(listId) {
+      let total = 0;
+      const items = [];
+      document.querySelectorAll(`#${listId} .dyn-row`).forEach(row => {
+        const label = row.querySelector('.dyn-name').value.trim() || 'Item';
+        const val = valNum(row.querySelector('.dyn-amt'));
+        total += val;
+        if (val !== 0) items.push(`${label}: ${fmt(val)}`);
+      });
+      return { total, items };
+    }
+
+    function calc() {
+      let expected = 0;
+      const nozzleSummaries = [];
+
+      document.querySelectorAll('#nozzleList .nozzle-card').forEach((card, i) => {
+        const open = valNum(card.querySelector('.n-open'));
+        const close = valNum(card.querySelector('.n-close'));
+        const test = Math.max(0, valNum(card.querySelector('.n-test')));
+        const rate = Math.max(0, valNum(card.querySelector('.n-rate')));
+        const warnEl = card.querySelector('.n-warn');
+
+        let ltr = 0;
+        if (close < open) {
+          warnEl.textContent = 'Closing reading is less than opening reading.';
+        } else {
+          warnEl.textContent = '';
+          ltr = Math.max(0, (close - open) - test);
+        }
+
+        const amt = ltr * rate;
+        expected += amt;
+
+        card.querySelector('.n-ltr').textContent = ltr.toFixed(2);
+        card.querySelector('.n-amt').textContent = fmt(amt);
+        nozzleSummaries.push(`N${i + 1}: ${ltr.toFixed(2)}L = ${fmt(amt)}`);
+      });
+
+      document.getElementById('fuelExpectedTop').textContent = 'Fuel Total: ' + fmt(expected);
+
+      let cashTotal = 0;
+      DENOMS.forEach(d => {
+        const inp = document.querySelector(`input[data-denom="${d}"]`);
+        const count = Math.max(0, Math.floor(valNum(inp)));
+        const amt = count * d;
+        cashTotal += amt;
+        document.getElementById('a' + d).textContent = fmtInt(amt);
+      });
+      const coinAmt = Math.max(0, valNum(document.getElementById('dcoin')));
+      cashTotal += coinAmt;
+      document.getElementById('acoin').textContent = fmt(coinAmt);
+      document.getElementById('cashTotalTop').textContent = 'Total: ' + fmt(cashTotal);
+
+      const digital =
+        Math.max(0, valNum(document.getElementById('ccms'))) +
+        Math.max(0, valNum(document.getElementById('paytm'))) +
+        Math.max(0, valNum(document.getElementById('hppay')));
+
+      const creditData = sumDynamicList('creditList');
+      const othersData = sumDynamicList('othersList');
+      document.getElementById('creditSubtotal').textContent = fmt(creditData.total);
+      document.getElementById('othersSubtotal').textContent = fmt(othersData.total);
+
+      const total = (cashTotal + digital + othersData.total) - creditData.total;
+      const diff = total - expected;
+
+      document.getElementById('sumExpected').textContent = fmt(expected);
+      document.getElementById('sumTotal').textContent = fmt(total);
+
+      const diffEl = document.getElementById('sumDiff');
+      diffEl.textContent = (diff > 0 ? '+' : '') + fmt(diff);
+      diffEl.className = 'val ' + (diff >= 0 ? 'pos' : 'neg');
+
+      return { nozzleSummaries, cashTotal, digital, creditData, othersData, expected, total, diff };
+    }
+
+    function clearShift() {
+      document.querySelectorAll('input').forEach(el => {
+        el.value = '';
+      });
+      document.getElementById('nozzleList').innerHTML = '';
+      nozzleCount = 0;
+      addNozzle();
+      addNozzle();
+
+      document.getElementById('creditList').innerHTML = '';
+      document.getElementById('othersList').innerHTML = '';
+      addDynRow('creditList', 'Credit label');
+      addDynRow('othersList', 'Other label');
+      calc();
+      setStatus('Shift cleared.');
+    }
+
+    function copySummary() {
+      const s = calc();
+      const lines = [
+        `*NELLAMKANDY PETROLEUM*`,
+        `📅 ${document.getElementById('date').value || '-'} | ⏰ ${document.getElementById('time').value || '-'}`,
+        `👤 ${document.getElementById('name').value || '-'} | DU: ${document.getElementById('du').value || '-'}`,
+        `────────────────`,
+        ...s.nozzleSummaries,
+        `*Fuel Expected:* ${fmt(s.expected)}`,
+        `────────────────`,
+        `Digital: ${fmt(s.digital)}`,
+        `Cash Total: ${fmt(s.cashTotal)}`,
+        `Credit: ${fmt(s.creditData.total)}${s.creditData.items.length ? '\n  • ' + s.creditData.items.join('\n  • ') : ''}`,
+        `Others: ${fmt(s.othersData.total)}${s.othersData.items.length ? '\n  • ' + s.othersData.items.join('\n  • ') : ''}`,
+        `────────────────`,
+        `*Total:* ${fmt(s.total)}`,
+        `*Difference:* ${(s.diff > 0 ? '+' : '') + fmt(s.diff)}`
+      ];
+      const text = lines.join('\n');
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => setStatus('WhatsApp slip copied.'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        setStatus('WhatsApp slip copied.');
+      } catch {
+        setStatus('Copy failed — select manually.', true);
+      }
+      ta.remove();
+    }
+
+    document.body.addEventListener('input', e => {
+      if (e.target && e.target.tagName === 'INPUT') calc();
+    });
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    addNozzle();
+    addNozzle();
+    addDynRow('creditList', 'Credit label');
+    addDynRow('othersList', 'Other label');
+    calc();
+  </script>
+</body>
 </html>
